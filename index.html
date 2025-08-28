@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mamacita 💌</title>
+  <style>
+    :root{
+      --sky:#cfefff;        /* sky blue */
+      --sky-deep:#9ed8ff;
+      --lilac:#c9b6ff;      /* lilac */
+      --lilac-deep:#a58cff;
+      --ink:#3b2b4a;        /* cute dark text */
+      --white:#ffffff;
+      --soft:#f7f7ff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      background: linear-gradient(160deg, var(--sky) 0%, var(--lilac) 100%);
+      min-height:100svh; /* mobile safe */
+      display:grid;
+      place-items:center;
+    }
+
+    .card{
+      background:var(--white);
+      width:min(680px, 92vw);
+      border-radius:24px;
+      padding:28px;
+      box-shadow: 0 20px 45px rgba(61, 21, 97, .18);
+      border:4px solid var(--lilac);
+      text-align:center;
+    }
+
+    h1{
+      margin:0 0 14px;
+      font-size:clamp(1.4rem, 2.5vw + 1rem, 2.2rem);
+      color:var(--lilac-deep);
+    }
+    p.lead{margin:0 0 18px;font-size:1.05rem;opacity:.85}
+
+    .btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .btn{
+      padding:12px 18px;
+      border-radius:999px;
+      border:none;
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+      user-select:none;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:var(--sky-deep); color:#0e3050}
+    .btn.primary:hover{background:#b6e4ff}
+    .btn.ghost{background:#f0eaff;color:#5b3fb7;border:2px solid var(--lilac-deep)}
+    .btn.ghost:hover{background:#e8deff}
+    .btn.muted{background:#f1f5f9;color:#334155;border:2px solid #e2e8f0}
+
+    .note{margin-top:12px;color:#7c5cff;font-weight:700;animation:bounce 1.2s ease infinite}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+    /* Views */
+    .view{display:none}
+    .view.active{display:block}
+
+    /* ——— Envelope Scene ——— */
+    .stage{
+      display:grid;
+      place-items:center;
+      padding:10px 0 0;
+    }
+
+    .envelope-wrap{position:relative;width:320px;height:220px;filter:drop-shadow(0 18px 30px rgba(61,21,97,.18));}
+    .envelope{position:relative;width:100%;height:100%;}
+
+    /* Back (pocket) */
+    .env-back{
+      position:absolute;inset:0;
+      background: linear-gradient(180deg, #fff 0%, #f7f4ff 100%);
+      border:3px solid var(--lilac-deep);
+      border-radius:16px;
+    }
+
+    /* Flap (top triangle) */
+    .env-flap{
+      position:absolute;left:0;right:0;top:0;height:60%;
+      transform-origin:top center;
+      transition: transform .7s cubic-bezier(.2,.8,.2,1);
+      z-index:3;
+    }
+    .env-flap::before{
+      content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+      width:0;height:0;border-left:160px solid transparent;border-right:160px solid transparent;border-top:120px solid var(--lilac-deep);
+      border-bottom:none;filter:brightness(1.05);
+      border-top-left-radius:14px;border-top-right-radius:14px;
+    }
+
+    /* Letter - Fixed to be hidden initially */
+    .letter{
+      position:absolute;left:12px;right:12px;bottom:12px;height:160px;background:var(--soft);
+      border:2px dashed var(--lilac-deep);border-radius:14px;z-index:1;display:grid;place-items:center;padding:18px;
+      transform: translateY(160px); /* Hidden deeper inside */
+      transition: transform .7s cubic-bezier(.2,.8,.2,1);
+      opacity: 0; /* Added to ensure it's not visible */
+    }
+    .letter h3{margin:0;color:#5b3fb7}
+
+    /* Open state */
+    .envelope.open .env-flap{transform: rotateX(180deg)}
+    .envelope.open .letter{
+      transform: translateY(-40px); /* smoothly slides out */
+      opacity: 1; /* Make visible when opened */
+      z-index: 2; /* Bring to front when opened */
+    }
+
+    /* Floating hearts for final page */
+    .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+    .heart{position:absolute;font-size:22px;animation: floatUp 6s linear infinite;opacity:.8}
+    @keyframes floatUp{from{transform:translateY(20vh) scale(.8);opacity:.0} 20%{opacity:.9} to{transform:translateY(-120vh) scale(1.4);opacity:0}}
+
+    /* Final letter styling */
+    .final-letter{
+      background:linear-gradient(180deg,#ffffff, #faf8ff);
+      border:3px solid var(--sky-deep);
+      border-radius:18px;padding:22px;text-align:left;max-height:48vh;overflow:auto;
+    }
+    .type{white-space:pre-wrap}
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;background:#e9f5ff;border:2px solid var(--sky-deep);margin:4px 6px;font-weight:700}
+
+    /* Small */
+    @media (max-width:420px){
+      .envelope-wrap{width:280px;height:200px}
+      .env-flap::before{border-left-width:140px;border-right-width:140px;border-top-width:110px}
+      .letter{height:140px;transform: translateY(140px);}
+      .envelope.open .letter{transform: translateY(-30px);}
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- View 1: First Question -->
+    <section id="view1" class="view active" aria-live="polite">
+      <h1>Hello? 🌸<br/> U must be Mamacita 💕</h1>
+      <p class="lead">A tiny question before we go on…</p>
+      <div id="noMsg1" class="note" style="display:none">You can’t say no to that, Iness hihi 😘✨</div>
+      <div class="btnrow">
+        <button class="btn primary" onclick="goStep(2)">Yes 💖</button>
+        <button class="btn muted" onclick="denyFirst()">No 🙈</button>
+      </div>
+    </section>
+
+    <!-- View 2: Envelope -->
+    <section id="view2" class="view" aria-live="polite">
+      <h1>Tap the envelope 💌</h1>
+      <div class="stage">
+        <div class="envelope-wrap" onclick="toggleEnvelope()" role="button" aria-label="Open letter">
+          <div id="envelope" class="envelope">
+            <div class="env-back"></div>
+            <div class="env-flap"></div>
+            <div class="letter">
+              <h3>Ow hi Gateau 🍰<br/>I built this website for you ✨</h3>
+            </div>
+          </div>
+        </div>
+        <div class="tap-hint">(tap to open / close)</div>
+      </div>
+
+      <div id="afterOpen" style="display:none">
+        <div class="btnrow">
+          <button class="btn primary" onclick="goStep(3)">OKEY what’s next ➜</button>
+          <button class="btn ghost" onclick="denySecond()">No I don’t want it 🙊</button>
+        </div>
+        <div id="noMsg2" class="note" style="display:none">The website is built, so you can't say NO, lady! 💅✨</div>
+      </div>
+    </section>
+
+    <!-- View 3: Final Letter -->
+    <section id="view3" class="view">
+      <h1>Owkey arrived here haha ✨</h1>
+      <div class="final-letter">
+        <div id="typewriter" class="type"></div>
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip">🍫 Gateau au chocolat</span>
+        <span class="chip">🧁 Merandina</span>
+        <span class="chip">🔥 Mamacita</span>
+        <span class="chip">👼 Angel</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating hearts layer -->
+  <div class="hearts" id="hearts"></div>
+
+  <script>
+    // ——— Simple router between steps ———
+    let currentStep = 1;
+    let envelopeOpened = false;
+
+    const views = [null,
+      document.getElementById('view1'),
+      document.getElementById('view2'),
+      document.getElementById('view3')
+    ];
+
+    function show(step){
+      views.forEach((v,i)=>{ if(!v) return; v.classList.toggle('active', i===step); });
+      currentStep = step;
+    }
+    function goStep(step){ show(step); if(step===3){ startFinalLetter(); spawnHearts(); } }
+
+    // ——— View1 logic ———
+    function denyFirst(){
+      const msg = document.getElementById('noMsg1');
+      msg.style.display = 'block';
+      setTimeout(()=>{ msg.style.display = 'none'; }, 1700);
+    }
+
+    // ——— Envelope interactions ———
+    const env = document.getElementById('envelope');
+    const afterOpen = document.getElementById('afterOpen');
+
+    function toggleEnvelope(){
+      envelopeOpened = !envelopeOpened;
+      env.classList.toggle('open', envelopeOpened);
+      afterOpen.style.display = envelopeOpened ? 'block' : 'none';
+    }
+
+    function denySecond(){
+      // show playful message then reset to closed envelope
+      const note = document.getElementById('noMsg2');
+      note.style.display = 'block';
+      setTimeout(()=>{ note.style.display = 'none'; toggleEnvelope(); }, 1700);
+    }
+
+    // ——— Final page typing + hearts ———
+    const fullText = `hello inesso 💙 I have been working on this for a while haha
+and I'm also working on another one (a bit complicated, needs more time 😅).
+I made this for you because you are the best and mamacita.
+You are for me like the blue ocean 🌊 — beautiful and also mysterious.
+I guess either you're saying "that guy is weird" or "thaaank you thaaaank you (your way)" hehe.
+
+ARE YOU… Gateau au chocolat? Merandina? Mamacita? Angel? — maybe all of them! 💫
+But the important thing is: it's you, INES.
+Madame Pharmacist 💊, I guess I need medication… oh wait — YOU ARE THE CURE OF SADNESS 💖
+
+This is just a tiny thing. I'll create a bigger website that might be useful for you, maybe haha.
+You are the best. I miss you. 🫶`;
+
+    let typingIndex = 0;
+    let typerTimer = null;
+
+    function startFinalLetter(){
+      const node = document.getElementById('typewriter');
+      node.textContent = "";
+      typingIndex = 0;
+      if(typerTimer) clearInterval(typerTimer);
+      typerTimer = setInterval(()=>{
+        node.textContent = fullText.slice(0, typingIndex++);
+        if(typingIndex > fullText.length){ clearInterval(typerTimer); }
+      }, 22); // typing speed
+    }
+
+    function spawnHearts(){
+      const layer = document.getElementById('hearts');
+      layer.innerHTML = '';
+      // create 18 hearts with random timings
+      for(let i=0;i<18;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = ['💖','💜','💙','💗','💞'][Math.floor(Math.random()*5)];
+        h.style.left = Math.random()*100 + 'vw';
+        h.style.bottom = (-10 - Math.random()*20) + 'vh';
+        h.style.animationDelay = (Math.random()*3) + 's';
+        h.style.animationDuration = (5 + Math.random()*4) + 's';
+        h.style.fontSize = (18 + Math.random()*22) + 'px';
+        layer.appendChild(h);
+      }
+    }
+
+    // Initial view
+    show(1);
+  </script>
+</body>
+</html>
